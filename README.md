@@ -6,8 +6,10 @@ Hybrid mobile app built with <strong>Ionic + Angular</strong> and powered by <st
 </p>
 
 ---
-
-![Home page screenshot](src/assets/images/github/screenshot-home.png)
+<p style="display: flex;">
+  <img src="src/assets/images/github/screenshot-0.png" width="45%" style="margin: auto;"/>
+  <img src="src/assets/images/github/screenshot-4.png" width="45%" style="margin: auto;"/>
+</p>
 
 ## 🚀 Overview
 
@@ -21,7 +23,7 @@ This mobile application is part of the **Paranoia ecosystem**, providing an inte
 
 - **Ionic Framework** (v7)  
 - **Angular** (v16)
-- - **SCSS** – Custom styling
+- **SCSS** – Custom styling
 - **Capacitor** (v5) for native runtime  
 - **Paranoia API** integration via REST  
 - Native plugins: Splash Screen, Status Bar, Vibration, Audio, Video Player, Barcode Scanner, and more
@@ -60,7 +62,7 @@ This mobile application is part of the **Paranoia ecosystem**, providing an inte
 
 ## 🧩 Related Projects
 
-<a href="https://fernandome.com" target="_blank">🔗</a> Paranoia API – Backend REST API
+<a href="https://github.com/MunizErthal/paranoia-api" target="_blank">🔗 Paranoia API – Backend REST API</a> 
 
 ---
 
@@ -70,10 +72,8 @@ This mobile application is part of the **Paranoia ecosystem**, providing an inte
 
 ## 📸 Screenshots
 
-<p>
-  <img src="src/assets/images/github/screenshot-1.png" width="23%" style="margin: 0.5vw;"/>
-  <img src="src/assets/images/github/screenshot-2.png" width="23%" style="margin: 0.5vw;"/>
-  <img src="src/assets/images/github/screenshot-3.png" width="23%" style="margin: 0.5vw;"/>
-  <img src="src/assets/images/github/screenshot-4.png" width="23%" style="margin: 0.5vw;"/>
+<p style="display: flex;">
+  <img src="src/assets/images/github/screenshot-1.png" width="31%" style="margin: auto;"/>
+  <img src="src/assets/images/github/screenshot-2.png" width="31%" style="margin: auto;"/>
+  <img src="src/assets/images/github/screenshot-4.png" width="31%" style="margin: auto;"/>
 </p>
-
