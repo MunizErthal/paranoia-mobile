@@ -43,8 +43,8 @@
 
       <ion-row style="display: flex; margin-top: 1vw;">
         <ion-card *ngFor="let dica of dicas" style="width: 90vw; margin: auto; opacity: 0.8; display: contents;">          
-          <ion-card-content [ngClass]='dica.selecionada ? "btClickActive" : "btClick"' (click)="marcarDica(dica)" style="background: black; text-align: center; display: grid; margin: auto; margin-top: 5vw; border: 1px solid black; border-radius: 10px; max-width: 28vw; max-height: 40vw;">
-            <div *ngIf="dica.selecionada" style="position: absolute; top: 0vw; right: 0vw;">
+          <ion-card-content [ngClass]='dica.animacao ? "btClickActive" : "btClick"' (click)="marcarDica(dica)" style="background: black; text-align: center; display: grid; margin: auto; margin-top: 5vw; border: 1px solid black; border-radius: 10px; max-width: 28vw; max-height: 40vw;">
+            <div *ngIf="dica.animacao" style="position: absolute; top: 0vw; right: 0vw;">
               <img src="../../assets/images/icones/check.png" alt="" style="width: 4vw; height: auto;">
             </div>
             <img [src]="'../../assets/images/dicas/' + produtoCodigo + '/' + dica.dica + '.png'" alt="" style="width: 80vw; height: auto;">
@@ -70,7 +70,7 @@
 
       <ion-row style="display: flex; margin-top: 1vw;">
         <ion-card *ngFor="let dica of dicas" style="width: 90vw; margin: auto; display: contents;">          
-          <ion-card-content [ngClass]='dica.selecionada ? "btClickActive" : "btClick"' (click)="solicitarDicas(dica)" style="background: black; text-align: center; display: grid; margin: auto; margin-top: 5vw; border: 1px solid black; border-radius: 10px; max-width: 90vw; max-height: 40vw;">
+          <ion-card-content [ngClass]='dica.animacao ? "btClickActive" : "btClick"' (click)="solicitarDicas(dica)" style="background: black; text-align: center; display: grid; margin: auto; margin-top: 5vw; border: 1px solid black; border-radius: 10px; max-width: 90vw; max-height: 40vw;">
             <ion-card style="width: 80vw; margin: auto; background: black;">
                 <label style="color: white !important; font-size: 4.5vw !important;">{{dica.dica}}</label>
             </ion-card>

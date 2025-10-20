@@ -38,10 +38,6 @@ export class UsuarioService extends BaseService {
     );
   }
 
-  logout(): Observable<any> {
-    return super.put('/logout');
-  }
-
   resetarSenha(email: string): Observable<any> {
     let params = new HttpParams().append('email', email);
     return super.put('/resetar_senha', undefined, { params });

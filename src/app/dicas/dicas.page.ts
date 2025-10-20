@@ -27,21 +27,10 @@ export class DicasPage {
               public menuCtrl: MenuController,
               public partidaService: PartidaService,
               public storageService: StorageService,
-              public route: ActivatedRoute) {
-    this.route.queryParams.subscribe((params: { [x: string]: string; }) => {
-      if (params && params['partidaId']) {
-        this.partidaId = params['partidaId'];
-        this.carregarDicas();
-      }
-
-      if (this.partidaId === '') {
-        this.navCtrl.back();
-      }
-    });
-  }
+              public route: ActivatedRoute) { }
 
   ionViewWillEnter() {
-    this.menuCtrl.enable(true);
+    this.carregarDicas();
   }
 
   ionViewWillLeave() {
@@ -49,11 +38,8 @@ export class DicasPage {
   }
 
   carregarDicas() {
-    this.partidaService.obter(this.partidaId).subscribe({
-      next: data => {
-        this.dicas = data.dicas;
-      }
-    });
+    var partida = this.storageService.getStorage('partida');
+    this.dicas = partida ? JSON.parse(partida).dicas : [];
   }
 
   selecionarDica(dica: Dica, index: number) {

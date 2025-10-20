@@ -17,29 +17,19 @@ export class Interceptador implements HttpInterceptor {
     intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
         const cloned = req.clone({
             headers: req.headers
-                        .set('token', `${environment.usuario ? environment.usuario.token : ''}`)
                         .set('Content-Type', 'application/json')
         });
     
         return next.handle(cloned).pipe(
             catchError((err: any) => {
                 if (err.status === undefined || err.status === 400) {
-                    this.toastService.showError('Erro na requisição.');
-                } else if (err.status === 0 || err.status === 511) {
-                    this.logout();
+                    //this.toastService.showError('Erro na requisição.');
                 } else if (err.status === 500) {
-                    this.toastService.showError('Erro no processamento da requisição.');
+                    //this.toastService.showError('Erro no processamento da requisição.');
                 } else {
-                    this.toastService.showError(err.error.mensagem);
+                    //this.toastService.showError(err.error.mensagem);
                 }
                 return EMPTY;
             }));
-    }
-
-    logout() {
-        this.toastService.showError('Sessão expirada.');
-        environment.usuario = { token: '', nome: '', email: '', sobrenome: '', hash: '' };
-        this.storageService.removeStorage('usuarioStorage');
-        this.navCtrl.navigateRoot('login');
     }
 }

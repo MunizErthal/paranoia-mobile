@@ -1,4 +1,4 @@
-import * as moment from 'moment';
+import moment from 'moment';
 import { v4 as uuid } from 'uuid';
 import { Component } from '@angular/core';
 import { Partida } from 'src/shared/model/2024/partida';
@@ -39,17 +39,7 @@ export class DesafioPage {
               public storageService: StorageService,
               public route: ActivatedRoute) {
     this.esconderStatusBar();
-    this.route.queryParams.subscribe((params: { [x: string]: string; }) => {
-      if (params && params['partidaId']) {
-        this.partidaId = JSON.parse(params['partidaId']);
-      } else {
-        this.partidaId = this.storageService.getStorage("partidaId");
-      }
-
-      if (this.partidaId === '') {
-        this.navCtrl.navigateRoot('home');
-      }
-    });
+    // Carregar informações da partida do cache do celular
   }
   
   esconderStatusBar() {
@@ -74,18 +64,31 @@ export class DesafioPage {
   }
 
   ionViewWillEnter() {
-    this.menuCtrl.enable(true);
     this.carregarPartida();
   }
 
   carregarPartida() {
-    this.partidaService.obter(this.partidaId).subscribe({
-      next: data => {
-        this.partida = data as Partida;
-        this.storageService.saveStorage("partidaId", data.id);
-        this.iniciarCronometro();
-      }
-    });
+    var partidaJSon = this.storageService.getStorage("partida");
+    this.partida = partidaJSon ? JSON.parse(this.storageService.getStorage("partida")) : {
+      id: '1',
+      produtoCodigo: 'A_ENTREGA_DE_MAKAROV',
+      criadoEm: moment(moment().format(), 'YYYY/MM/DD HH:mm:ss'),
+      resolvido: false,
+      nomeEquipe: '',
+      numeroDeDicas: 0,
+      posicaoRanking: 0,
+      dicas: [],
+      tempoDeJogo: '',
+      produto: 'A ENTREGA DE MAKAROV',
+      usouVideo: false,
+      numeroDeJogadores: 1,
+      primeiraPartida: true,
+      finalizadoEm: null,
+      usuarios: []
+    };
+
+    this.storageService.saveStorage('partida', JSON.stringify(this.partida));
+    this.iniciarCronometro();
   }
 
   solicitarDica() {
@@ -95,16 +98,8 @@ export class DesafioPage {
     }, 50);
 
     setTimeout(() => {
-      let navigationExtras: NavigationExtras = {
-        queryParams: {
-          partidaId: this.partida.id,
-          usouVideo: this.partida.usouVideo,
-          produtoCodigo: this.partida.produtoCodigo
-        }
-      };
-
-      this.navCtrl.navigateForward('dica-select', navigationExtras);
-  }, 50);
+      this.navCtrl.navigateForward('dica-select');
+    }, 50);
   }
 
   dicaList() {
@@ -114,12 +109,7 @@ export class DesafioPage {
     }, 50);
 
     setTimeout(() => {
-      let navigationExtras: NavigationExtras = {
-        queryParams: {
-          partidaId: this.partida.id
-        }
-      };
-      this.navCtrl.navigateForward('dicas', navigationExtras);
+      this.navCtrl.navigateForward('dicas');
     }, 150);
   }
 
@@ -151,22 +141,28 @@ export class DesafioPage {
 
   finalizar() {
     if (this.chute.length > 0) {
-      this.partidaService.finalizar(this.partida.id, this.chute).subscribe({
+      var dataCriacao = moment(this.partida.criadoEm);
+      var dataCorreta = `${dataCriacao.year()}-${dataCriacao.month() + 1}-${dataCriacao.date()} ${dataCriacao.hours()}:${dataCriacao.minutes()}:${dataCriacao.seconds()}`;
+      this.partidaService.finalizar(this.chute, dataCorreta).subscribe({
         next: data => {
-          this.chute = '';
-          if (data.resolvido) {
-            this.storageService.removeStorage("partidaId");
-            let navigationExtras: NavigationExtras = {
-              queryParams: {
-                finalizando: true
-              }
-            };
-            this.navCtrl.navigateForward(this.partida.produtoCodigo, navigationExtras);
-          } else {
-            this.alertService.showError('Resposta incorreta.');
-          }
+          console.log('Partida finalizada com sucesso:', data);
         }
       });
+
+      if (this.chute === '0230') {
+        this.storageService.removeStorage('partida');
+        let navigationExtras: NavigationExtras = {
+          queryParams: {
+            finalizando: true
+          }
+        };
+
+        this.chute = '';
+        this.navCtrl.navigateForward(this.partida.produtoCodigo, navigationExtras);
+      } else {
+        this.chute = '';
+        this.alertService.showError('Resposta incorreta.');
+      }
     }
   }
 
@@ -187,7 +183,7 @@ export class DesafioPage {
 
   iniciarCronometro() {
     setTimeout(() => {
-      const init = moment(this.partida.criadoEm, 'YYYY/MM/DD HH:mm:ss');
+      const init = moment(this.partida.criadoEm);
       const end =  moment(moment().format(), 'YYYY/MM/DD HH:mm:ss');
       const duration = moment.duration(end.diff(init));
 

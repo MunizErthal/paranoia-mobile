@@ -27,9 +27,7 @@ export class VideoPlayPage {
 
   ionViewWillEnter() {
     // BUSCAR NOME DOS VÍDEOS DOS DESAFIOS, PERCORRER A LISTA E FAZER A TELA COM OS TÍTULOS 
-    this.dicaService.video(this.partidaId).subscribe({
-      next: data => this.videos = data
-    });
+    this.videos = this.dicaService.obterVideos();
   }
 
   playVideo(idVideo: any) {

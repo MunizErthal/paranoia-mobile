@@ -4,32 +4,24 @@ import { ActivatedRoute, NavigationExtras } from '@angular/router';
 import { DicaService } from 'src/shared/services/requisicoes/dica';
 import { AlertService } from 'src/shared/toast/toast.service';
 import { Dica } from 'src/shared/model/2024/dica';
+import { StorageService } from 'src/shared/services/storage/storage.service';
+import { Partida } from 'src/shared/model/2024/partida';
 
 @Component({
   selector: 'app-dica-select',
   templateUrl: './dica-select.page.html',
   styleUrls: ['./dica-select.page.scss']
 })
-export class DicaSelectPage {
-  partidaId: string;
-  produtoCodigo: string;
-  usouVideo: boolean = false;
-  
+export class DicaSelectPage {  
+  produtoCodigo = 'A_ENTREGA_DE_MAKAROV';
   dicas: Dica[] = [];
   etapa = 0;
 
   constructor(private route: ActivatedRoute,
               public navCtrl: NavController,
               public dicaService: DicaService,
-              public alertService: AlertService) {
-    this.route.queryParams.subscribe((params: { [x: string]: string; }) => {
-      if (params && params['partidaId']) {
-        this.partidaId = params['partidaId'];
-        this.produtoCodigo = params['produtoCodigo'];
-        this.usouVideo = params['usouVideo'] === 'true';
-      }
-    });
-  }
+              public storageService: StorageService,
+              public alertService: AlertService) { }
 
   ionViewWillEnter() {
     this.etapa = 0;
@@ -39,51 +31,46 @@ export class DicaSelectPage {
 
   solicitarDicas(dica?: Dica) {
     this.animarBotao(dica);
-    this.dicaService.solicitar(this.partidaId, this.dicas).subscribe({
-      next: data => {
-          this.dicas = data as Dica[];
-          let dicaFinal = this.dicas.filter(dicaFiltrada => dicaFiltrada.dicaFinal);
-          if (dicaFinal.length > 0) {
-            this.etapa = 0;
-            this.backButton();
-            this.showDica(dicaFinal[0]);
-          } else {
-            this.etapa = this.etapa + 1;
-          }
-      }});
+    var partida = JSON.parse(this.storageService.getStorage('partida')) as Partida;
+    const indexDicasJaObtidas = new Set(
+      partida.dicas
+        .map(dica => dica.index)
+        .filter((index): index is number => index !== undefined)
+    );
+
+    this.dicas = this.dicaService.obterDicas(this.dicas, indexDicasJaObtidas);
+    let dicaFinal = this.dicas.filter(dicaFiltrada => dicaFiltrada.dicaFinal);
+    if (this.etapa == 2) {
+      this.etapa = 0;
+      this.backButton();
+      this.showDica(dicaFinal[0]);
+
+      if (dicaFinal.length > 0) {
+        partida.dicas.push(dicaFinal[0]);    
+        this.storageService.saveStorage('partida', JSON.stringify(partida));
+      }
+    } else {
+      this.etapa = this.etapa + 1;
+    }
   }
 
   marcarDica(dica: Dica) {
-    dica.selecionada = !dica.selecionada;
+    dica.animacao = !dica.animacao;
   }
 
   animarBotao(dica?: Dica) {
     if (!dica)
       return;
 
-    dica.selecionada = !dica.selecionada;
+    dica.selecionada = true;
+    dica.animacao = !dica.animacao;
     setTimeout(() => {
-      dica.selecionada = !dica.selecionada;
+      dica.animacao = !dica.animacao;
     }, 50);
   }
 
   async videoResposta() {
-    let navigationExtras: NavigationExtras = {
-      queryParams: {
-        partidaId: this.partidaId
-      }
-    };
-
-    if (this.usouVideo) {
-      this.navCtrl.navigateForward('video-play', navigationExtras);
-    } else {
-      const confirm = await this.videoRespostaConfirmacao();
-      if (confirm) {
-        this.dicaService.video(this.partidaId).subscribe(() => {
-            this.navCtrl.navigateForward('video-play', navigationExtras);
-        });
-      }
-    }
+    this.navCtrl.navigateForward('video-play');
   }
 
   async videoRespostaConfirmacao() {
@@ -99,14 +86,14 @@ export class DicaSelectPage {
   async showDica(dica: Dica) {
     return new Promise(async (resolve) => {
       var audioDica = '';
-      if (dica.index === 18) {
+      if (dica && dica.index === 18) {
         audioDica = `<label class="playSoundLabelImage">
                       Essa dica possuí um audio. Para ouvir, vá até a lista de dicas.
                     </label>`
       }
 
       let mensagem = `<div class="messageMedalModal">
-                        <label class="labelTextMedal">` + dica.dica + `</label>
+                        <label class="labelTextMedal">` + !dica ? 'Não existem mais dicas para este momento do jogo.' : dica.dica + `</label>
                         ` + audioDica + `
                       </div>`;
       await resolve(this.alertService.showDialog('', mensagem));

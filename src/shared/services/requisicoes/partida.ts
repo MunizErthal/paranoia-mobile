@@ -3,6 +3,7 @@ import {environment} from '../../../environments/environment';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { Moment } from 'moment';
 
 @Injectable({  
 	providedIn: 'root'  
@@ -24,11 +25,14 @@ export class PartidaService extends BaseService {
         return super.post('/iniciar', undefined, { params });
     }
 
-    finalizar(partidaId: string, chute: string): Observable<any> {
+    finalizar(chute: string, dataCriacao: string): Observable<any> {
+        const pad = (n: number) => n.toString().padStart(2, '0');
+        
+        console.log('Finalizar partida com data de criação:', dataCriacao);
         let params = new HttpParams()
-            .append('partidaId', partidaId)
-            .append('chute', chute);
-        return super.put('/finalizar', undefined, { params });
+            .append('chute', chute)
+            .append('dataCriacao', dataCriacao);
+        return super.put('/finalizarEntregaMakarov', undefined, { params });
     }
 
     finalizarAdmin(produtoHash: string | undefined) {

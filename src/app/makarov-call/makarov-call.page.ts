@@ -7,6 +7,7 @@ import { Haptics } from '@capacitor/haptics';
 import { environment } from 'src/environments/environment';
 import { ActivatedRoute, NavigationExtras } from '@angular/router';
 import { AlertService } from 'src/shared/toast/toast.service';
+import { StorageService } from 'src/shared/services/storage/storage.service';
 
 @Component({
   selector: 'app-makarov-call',
@@ -29,11 +30,11 @@ export class MakarovCallPage {
 
   constructor(public navCtrl: NavController,
               public route: ActivatedRoute,
+              public storageService: StorageService,
               public alertService: AlertService) {
+    // Carregar informações da partida do cache do celular
     this.route.queryParams.subscribe((params: { [x: string]: string; }) => {
-      if (params && params['partidaId']) {
-        this.partidaId = JSON.parse(params['partidaId']);
-      } else if (params && params['finalizando']) {
+      if (params && params['finalizando']) {
         this.finalizando = true;
       }
     });
@@ -82,12 +83,7 @@ export class MakarovCallPage {
     this.tocarAudio('audioMakarov', false);
     this.simularLigacao();
     setTimeout(() => {
-      let navigationExtras: NavigationExtras = {
-        queryParams: {
-          partidaId: JSON.stringify(this.partidaId)
-        }
-      };
-      this.navCtrl.navigateForward('desafio', navigationExtras);
+      this.navCtrl.navigateForward('desafio');
     }, 60000);
   }
 
